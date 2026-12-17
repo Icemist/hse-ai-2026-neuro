@@ -1,67 +1,72 @@
-# Ene. Опыт высоты
+# MORE IS UP in a Spiking Neural Network
 
-Поможет ли роботу опыт управления подъёмником оценить число блоков в стопке? Мы проверили эту идею на модели спайковой сети Ene в рамках проекта о метафоре MORE IS UP.
+**HSE University · Introduction to Neurocognitive Computing · 2026**  
+Alexey Voronov and Daria Marysheva
 
-Скачайте [index.html](index.html) через **Download raw file** и откройте его в браузере. Страница работает без интернета.
+When objects are stacked, both their number and the height of the pile increase. A similar association appears in expressions such as “prices go up”. Our project explores whether the timing of neural signals can make a learned association between height and quantity stronger in one direction than the other.
 
-[Краткий обзор проекта на английском](OVERVIEW.md)
+## Start here
 
-## Материалы
+| Resource | What you will find |
+| --- | --- |
+| **[Project overview](OVERVIEW.md)** | A short, accessible introduction for peer review: research problem, hypotheses, methods, results and limitations. Start here if you are new to the project. |
+| **[Full project report](docs/PROJECT_REPORT.md)** | Research background, experimental design, evaluation, analysis, technical specification and future research. |
+| **[Interactive demonstration](index.html)** | A browser-based illustration of the recorded experiment. Download and open the HTML file locally to interact with it; no Python installation is required. GitHub's file viewer itself displays the source. |
 
-- [Разбор четырёх гипотез и методика](docs/methods.md)
-- [Слайды в PDF](presentation/ene-height.pdf) и [PowerPoint с анимациями и заметками](presentation/ene-height.pptx)
-- [Версия для проектора](presentation/index.html) и [черновик выступления](presentation/talk.md)
-- [Движок Ene](experiment/ene.py), [модель опыта](experiment/model.py) и [запуск эксперимента](experiment/run.py)
+## Main result
 
-## Что попробовать
+In ten matched initial networks, an early height signal produced more accurate quantity predictions from height than height predictions from quantity. Reversing the cue order reversed the advantage. A direct early height signal without the simulated lift produced a similar effect.
 
-1. Выберите четвёртую отметку. До обучения подъёмник остановится ниже цели. После 480 пробных движений робот выбирает подходящую команду.
-2. Перейдите к связям. В начале в каждую сторону есть по 210 связей. Можно остановить показ и ползунком выбрать любой из 31 снимка.
-3. Оставьте уровень 4 и переключите направление прогноза. Сеть получила только один признак. В первом случае средняя оценка составила 4,25 блока, во втором 6,46 уровня высоты. Правильный ответ в обоих случаях равен четырём.
-4. Откройте итоги и сравните условия. Когда мы первыми активировали нейроны количества, преимущество меняло направление.
+This supports a timing-based explanation of directional asymmetry in the model. It does **not** establish that the agent independently learns which concept to process first, that motor experience is necessary, or that a conceptual metaphor emerges from scratch.
 
-На компьютере клавиши 1, 2, 3 и 4 переключают этапы. На телефоне используйте вкладки или кнопку «Далее».
+## Repository structure
 
-## Откуда берутся числа
-
-Страница воспроизводит расчёты на Python. На первых трёх экранах показан один запуск. В итогах мы сопоставили десять начальных сетей и двенадцать условий. Время первого сигнала задавали мы, поэтому опыт не устанавливает, что робот сам решил сначала использовать высоту.
-
-## Результаты
-
-В [сводке](results/summary.csv) приведены медианы по десяти начальным сетям. В [таблице запусков](results/runs.csv) у каждой сети свой номер `seed`. Для сравнения условий мы брали одну и ту же начальную сеть и одинаковые тестовые примеры. В [парных сравнениях](results/paired.csv) из первого показателя вычитали второй отдельно для каждой сети. Проверки по критерию Уилкоксона проводили без поправки на множественные сравнения.
-
-| Условие | Ошибка в числе блоков | Ошибка в уровнях высоты |
-| --- | ---: | ---: |
-| До обучения (`initial`) | 2,83 | 2,51 |
-| Раньше приходит сигнал высоты от подъёмника (`body`) | 1,44 | 4,47 |
-| Раньше приходит сигнал количества (`mirror`) | 4,64 | 1,33 |
-| Ранний сигнал высоты без подъёмника (`direct`) | 1,38 | 4,63 |
-
-В столбцах `a` и `b` указаны средние абсолютные ошибки по пробам с ответом. Доля проб с ответом записана в `coverageA` и `coverageB`. Для обычной стопки один блок соответствует одному уровню высоты.
-
-Для проверки переноса без дообучения использовали блоки половинной толщины (`thin`) и числовые уровни воды (`water`). Суффикс `_rho` обозначает корреляцию Спирмена между измеренной высотой и ответом сети, `_mae` показывает среднюю абсолютную ошибку, `_coverage` показывает долю ответов.
-
-В сводке `stable` показывает, сколько из десяти сетей достигли критерия стабильности. Для этого суммарное изменение весов должно оставаться ниже 1% в каждой из трёх последних серий по 100 примеров.
-
-
-## Как повторить опыт
-
-Для просмотра достаточно скачать один файл `index.html`. Для вычислений мы использовали Python 3.12 и NumPy 2.3.5. Все команды выполняются из корня репозитория. В отдельном виртуальном окружении установите зависимость и проверьте сохранённые результаты.
-
-```sh
-python -m pip install -r requirements.txt
-python experiment/audit.py
+```text
+hse-ai-2026-neuro/
+├── README.md                 # Project entry point
+├── OVERVIEW.md               # Peer-review overview
+├── docs/
+│   ├── PROJECT_REPORT.md     # Research report and technical specification
+│   └── methods.md            # Detailed implementation notes
+├── experiment/               # Model, simulator, experiment runner and audit
+├── results/                  # Recorded results and saved networks
+├── presentation/             # Presentation and demonstration materials
+├── web/                      # Browser demo resources
+├── index.html                # Standalone browser demonstration
+└── requirements.txt          # Python dependencies
 ```
 
-Проверка заново вычисляет парные сравнения и записывает их в `results/paired.csv`. Для полного повторения опыта выполните следующие команды. Они обновляют таблицы и веса в `results/`, запись демонстрации в `experiment/demo.json` и обе страницы показа.
+## Branches
 
-```sh
-python experiment/run.py --jobs 4
-python experiment/audit.py
-python web/build.py
-python presentation/build_demo.py
-```
+| Branch | Purpose |
+| --- | --- |
+| `main` | Intended stable, consolidated version for the instructor and peer reviewers after integration. |
+| `feature/ene-height` | Implementation and experimental materials for the final height-experience pilot, including the simulation, results and demo. |
+| `docs/research-report` (proposed, temporary) | Research documentation, peer-review overview and README updates, based on `feature/ene-height`. |
 
-На менее мощном компьютере можно указать `--jobs 1`. При полном запуске программа сверяет 19 200 последовательностей импульсов с движком Ene.
+Documentation changes should be developed on a short-lived branch based on `feature/ene-height` and merged into it before the complete project is integrated into `main`. Until integration, use the implementation branch to access the complete project. Readers do not need to switch branches after the final merge.
 
-Оформление основной страницы находится в [web/page.html](web/page.html), версии для проектора в [presentation/template.html](presentation/template.html). После правок шаблона достаточно запустить соответствующую команду сборки. Обе страницы используют сохранённые данные одного эксперимента.
+## Technical resources
+
+For readers interested in the implementation and reproducibility:
+
+- [Methods and implementation notes](docs/methods.md)
+- [Computational model](experiment/model.py), [experiment runner](experiment/run.py), [audit script](experiment/audit.py)
+- [Aggregate results](results/summary.csv), [per-network results](results/runs.csv), [paired comparisons](results/paired.csv)
+- [Learning history](results/epochs.csv)
+- [Presentation materials](presentation/)
+
+### Reproduction
+
+The model is implemented in Python using Ene and NumPy. The browser demo plays recorded results; it does not train the network. The dependencies are listed in [requirements.txt](requirements.txt).
+
+<!-- Integration note: insert the original README reproduction commands here, preserving their headings and links, before committing. The existing commands have not been independently retrieved or verified. -->
+
+## Team and contributions
+
+| Author | Contribution |
+| --- | --- |
+| Alexey Voronov | Computational model, simulator integration, implementation, experiment execution, validation and interactive demonstration. |
+| Daria Marysheva | Literature review, research design, hypothesis formalization, technical specification, evaluation methodology, interpretation and research documentation. |
+
+Both authors contributed to the research project and its presentation.
