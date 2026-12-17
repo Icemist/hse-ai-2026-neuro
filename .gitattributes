@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.npz binary
+*.pdf binary
+*.pptx binary
+results/*.csv linguist-generated=true
+experiment/demo.json linguist-generated=true
