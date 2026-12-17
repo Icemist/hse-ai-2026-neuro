@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ene. Опыт высоты</title>
+<meta name="description" content="Как робот учится связывать высоту и количество. Четыре интерактивные сцены из эксперимента со спайковой сетью Ene.">
+<meta name="theme-color" content="#0b1421">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1b2b'/%3E%3Cpath d='M3 17h7l4-11 5 20 3-9h7' fill='none' stroke='%237adfff' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--panel:#101e30;--text:#eff6ff;--muted:#b3c5da;--soft:#93abc4;--line:#293e56;--blue:#85d9ff;--green:#84edc2;--red:#ffa78f;--gold:#ffda8b;font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);line-height:1.5}button,input,select{font:inherit;accent-color:var(--blue)}button,select{border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#172a40;color:inherit;min-height:42px;padding:8px 15px;font-weight:550;transition:background .15s,color .15s}button:hover,select:hover{background:#243e59}button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input{min-width:0;width:100%;margin:3px 0;cursor:pointer;height:29px}button svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}button[hidden],[hidden]{display:none!important}
+.wrap{width:min(1170px,93%);margin:0 auto}header,.row,.pair,footer,.between{display:flex;align-items:center;gap:12px}.between,header,footer{justify-content:space-between}header{padding:18px 0}.brand{font-weight:700;font-size:26px;letter-spacing:-.7px;line-height:1;color:var(--blue);gap:8px}.brand svg{width:44px}.brand span{color:var(--text);font-size:21px;margin-left:10px;font-weight:600;letter-spacing:-.35px}.plain{background:none;border-color:transparent;padding:7px 10px;color:var(--muted);font-size:15px}.plain:hover{color:white;background:#15273b}
+nav{display:flex;gap:clamp(20px,4vw,60px);border-bottom:1px solid var(--line)}nav button{color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:8px 2px 14px;border-radius:0;font-size:17px;font-weight:500;line-height:1.35}nav button i{font-style:normal;color:var(--soft);font-size:14px;margin-right:9px}nav button:hover{background:transparent;color:var(--blue)}nav button[aria-pressed=true],nav button[aria-pressed=true] i{border-color:var(--blue);color:var(--blue)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3vw,41px);line-height:1.15;letter-spacing:-1.1px;font-weight:650}h2{font-size:23px;line-height:1.27;letter-spacing:-.4px}p{color:var(--muted)}.intro{margin:clamp(21px,3.8vh,44px) 0 24px}.intro p{font-size:clamp(17px,1.4vw,20px);margin-top:11px;max-width:1000px;text-wrap:pretty}
+main section{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(332px,1fr);gap:clamp(20px,3.2vw,48px);align-items:stretch}
+.visual{border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 80%,#142940,transparent 72%),#0f1d2c;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:18px 22px 20px}
+.side{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:7px 0}.side p{font-size:17px}.side .line,.line{height:1px;background:var(--line)}.big{font-size:clamp(30px,3.2vw,46px);line-height:1.2;font-weight:600;letter-spacing:-1px}.small{font-size:14px;color:var(--soft)}.blue{color:var(--blue)}.green{color:var(--green)}.gold{color:var(--gold)}.red{color:var(--red)}
+#rig{width:100%;display:block;max-height:clamp(260px,38vh,416px)}.pair>*{flex:1;min-width:0}.cap{text-align:center;font-size:19px;font-weight:600;line-height:1.3}.cap small{color:var(--muted);font-weight:400;font-size:15px;display:block;margin-top:6px}.dash{height:0;width:30px;border-top:2px dashed var(--gold);display:inline-block;vertical-align:middle;margin-right:6px}.legend{color:var(--muted);font-size:15px;text-align:center;margin-top:10px}.sliderlabel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:3px;font-size:17px;font-weight:600}output{color:var(--blue)}.ends{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;line-height:1}.primary{background:var(--blue);color:#082335;border:1px solid transparent}.primary:hover{background:#b8eaff}.segment{display:flex;gap:9px}.segment button{flex:1;line-height:1.35;min-height:46px;font-size:16px;padding:8px}.segment button[aria-pressed=true]{color:var(--blue);border-color:#65c0f0;background:#183c55}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.4vw,32px);align-items:start}.mats canvas{width:100%;height:auto;max-height:clamp(215px,33vh,335px);object-fit:contain;display:block;margin:auto}.mats .cap{font-size:clamp(15px,1.32vw,19px);margin-bottom:13px}.mats output{display:block;text-align:center;margin-top:7px}.mats .cap span{display:inline-block}.meter{height:6px;border-radius:4px;overflow:hidden;background:var(--line);margin:9px 0 7px}.meter div{height:100%;background:var(--red)}#connections .side{gap:15px}.side strong{font-weight:600}.data strong{font-size:21px}.data{align-items:flex-start}.data span{display:block}.data>div:last-child{text-align:right}
+#pulse{display:block;width:100%;height:auto}.pulsehead{padding:0 12px}.pulsehead strong{font-size:19px}.capline{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}.capline time{min-width:69px}.capline p{font-size:15px}.two{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#trial .visual{padding:24px}.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.kpi>div>span{display:block}
+footer{padding:20px 0 32px;margin-top:24px;border-top:1px solid var(--line);align-items:center}footer p{font-size:14px;max-width:670px}footer .row{flex-shrink:0}footer button{padding-inline:19px}footer .prev{padding:6px 12px}#openAbout{font-weight:500}.results{display:block}.results .segment{max-width:420px}.scroll{overflow-x:auto;margin-top:20px}.scroll table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:right;padding:10px 15px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal;min-width:240px}thead th{font-weight:600;color:var(--muted)}th[scope=row]{font-weight:400}tr.hl{background:#173449;color:#fff}tr.hl th{font-weight:650}td:nth-child(2){color:var(--blue)}td:nth-child(3){color:var(--green)}#fullData p{font-size:15px;margin-top:14px}.findings{display:grid;grid-template-columns:1fr 1fr;gap:25px 48px;margin-top:25px}.findings article{border-top:1px solid var(--line);padding:18px 0 0}.findings h2{font-size:20px;margin-bottom:10px}.findings p{font-size:17px;max-width:58ch}.findings b{color:var(--text)}.findings h2 span{margin-right:12px;color:var(--blue);font-size:17px}.results .conclusion{margin:28px 0 0;font-size:18px;max-width:88ch;color:var(--gold)}dialog{position:fixed;inset:0;background:#101e30;border:1px solid #3c5269;color:var(--text);border-radius:18px;padding:24px 28px;width:min(650px,95vw);max-height:90svh;overflow:auto}dialog::backdrop{background:#050a12cf}dialog p{margin:16px 0}dialog h3{margin-top:22px;font-size:18px}dialog strong{color:var(--text)}dialog .plain{font-size:25px;line-height:1;min-width:42px}dialog table{width:100%;border-collapse:collapse}dialog table th,dialog table td{font-size:16px;min-width:0!important;padding:8px 4px;white-space:normal}
+@media(min-width:901px) and (max-height:810px){header{padding:9px 0}nav button{padding-block:7px 10px}.intro{margin:20px 0}.intro h1{font-size:34px}.intro p{font-size:17px}.side{gap:14px}.side p{font-size:16px}.visual{padding:14px 18px}.legend{margin-top:7px}footer{margin-top:19px;padding:13px 0 18px}#connections .side{gap:10px}}
+@media(max-width:900px){main section{grid-template-columns:1fr}.wrap{max-width:750px}.side{gap:15px}.visual{padding:20px 24px}.mat .cap{font-size:16px}.mats canvas{max-height:305px}nav{justify-content:space-between;gap:0}button{min-height:44px}.side{padding:0}.intro{margin:20px 0}.intro p{font-size:17px}footer{flex-wrap:wrap;gap:16px}footer .row{width:100%;justify-content:space-between}footer p{order:2}.findings{grid-template-columns:1fr;gap:16px}.side h2{font-size:21px}#rig{max-height:350px}.capline{margin-top:12px}}
+@media(max-width:610px){header{padding:15px 0 10px}.brand{font-size:23px;gap:5px}.brand svg{width:32px}.brand span{font-size:17px;margin-left:6px}.plain{font-size:14px;padding:5px 7px}.plain svg,.wide{display:none}.wrap{width:92%}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}nav button{font-size:clamp(12px,3.5vw,16px);text-align:center;padding:6px 1px 9px}nav button i{display:block;font-size:12px;margin-right:0;margin-bottom:3px}h1{letter-spacing:-.55px;font-size:clamp(24px,6.45vw,32px)}.intro p{font-size:16px;line-height:1.4;margin-top:9px}.visual,#trial .visual{padding:15px 12px;border-radius:12px}.cap{font-size:16px}.cap small{font-size:13px;margin-top:2px}.legend{font-size:14px}.mats{gap:10px}.mats .cap{font-size:14px;line-height:1.4}.mats output{font-size:15px}.side p,.sliderlabel,.findings p{font-size:16px}.pulsehead{padding:0 3px}.pulsehead strong{font-size:16px}.capline{gap:8px}.capline p{font-size:14px}#rig{max-height:280px}.scroll table{font-size:14px}.scroll td,.scroll th{padding:9px 5px}th:first-child,td:first-child{min-width:118px;width:42%}th{white-space:normal}td:first-child{color:var(--text)}.scroll td{white-space:normal}#extra:not(:checked)~.scroll .info{display:none}.info{min-width:87px}#extra{width:18px;height:18px;vertical-align:middle}.results .conclusion{font-size:16px}.small{font-size:13px}dialog{padding:16px 17px}.kpi{gap:16px}footer{padding-top:14px;margin-top:18px}.mobile-toggle{display:inline!important}}
+@media(max-width:380px){.brand span{display:none}.cap small{font-size:12px}nav button{font-size:12px}#rig{min-height:165px}.small{font-size:12px}#trial .visual{padding-inline:8px}.segment button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:901px) and (max-height:810px){.intro{margin:16px 0}.intro p{margin-top:7px}.side{gap:12px}#trial .visual{padding:14px 18px}.capline{margin-top:13px;padding-top:10px}footer{margin-top:15px;padding:11px 0 15px}}
+@media(max-width:610px){#rig text{font-size:23px}.cap{padding-bottom:5px}.cap small{font-size:13px}.capline time{text-align:right}#extra:checked~.scroll{outline:1px solid var(--line);border-radius:8px}.scroll th:first-child{position:sticky;left:0;background:#0b1421}.scroll tr.hl th{background:#173449}footer #prev[hidden]+button{width:100%}.mats .cap span{display:block}.mats output{margin-top:3px}}
+dialog .between{position:sticky;top:-24px;padding-top:7px;background:#101e30}
+@media(max-width:610px){dialog .between{top:-16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand row"><svg width="44" height="32" aria-hidden="true" viewBox="0 0 48 32"><path d="M1 17H12L18 3L25 29L32 10L37 17H47" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Ene<span>Опыт высоты</span><em class="wide" style="font-size:13px;font-weight:550;letter-spacing:1.6px;color:var(--gold);font-style:normal;margin-left:12px">MORE IS UP</em></div>
+<div class="row"><button id="openAbout" class="plain" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></svg>Об опыте</button><button class="plain wide" id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24" style="margin:0"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div>
+</header>
+<nav aria-label="Этапы опыта">
+<button data-step="0" aria-pressed="true"><i>01</i>Подъёмник</button>
+<button data-step="1"><i>02</i>Связи</button>
+<button data-step="2"><i>03</i>Прогноз<span class="wide"> в обе стороны</span></button>
+<button data-step="3"><i>04</i>Итоги<span class="wide"> по 10 сетям</span></button>
+</nav>
+<noscript><p>Для интерактивного опыта включите JavaScript в браузере.</p></noscript>
+<main>
+<div class="intro"><h1 id="title" tabindex="-1">Как робот учится различать высоту?</h1><p id="subtitle"></p></div>
+<section id="lift">
+<div class="visual">
+<div class="pair"><div class="cap red">До обучения<small id="before"></small></div><div class="cap green">После обучения<small id="after"></small></div></div>
+<svg id="rig" viewBox="0 0 680 310" role="img" aria-label="Два подъёмника. Пунктир показывает цель, площадки показывают результат движения."></svg>
+<div class="legend"><span class="dash"></span>Цель на шкале высоты</div>
+</div>
+<div class="side">
+<div><label class="sliderlabel" for="goal">Выберите высоту <output id="gValue" for="goal"></output></label><input id="goal" type="range" min="1" max="10" value="4"><div class="ends"><span>1</span><span>10</span></div></div>
+<div class="segment"><button class="primary" id="replay">Повторить движение</button></div>
+<div class="line"></div>
+<div><h2>Что запомнил робот?</h2><p id="liftStory" style="margin-top:9px"></p></div>
+<div class="between"><span class="small">Средняя ошибка в уровнях</span><span class="small">24 серии</span></div>
+<svg id="curve" role="img" aria-label="Ошибка подъёмника по сериям пробных движений" viewBox="0 0 360 62" style="width:100%;max-height:68px;margin-top:-12px"></svg>
+</div>
+</section>
+<section id="connections" hidden>
+<div class="visual">
+<div class="mats">
+<div><div class="cap"><span>От высоты</span> <span>к количеству</span></div><canvas width="600" height="600" id="aMap" role="img" aria-label="Сила связей от высоты к количеству"></canvas><output id="aCount"></output></div>
+<div><div class="cap"><span>От количества</span> <span>к высоте</span></div><canvas width="600" height="600" id="bMap" role="img" aria-label="Сила обратных связей"></canvas><output id="bCount"></output></div>
+</div>
+<p class="legend">Чем светлее ячейка, тем сильнее связь.</p>
+</div>
+<div class="side">
+<div><label for="frame" class="sliderlabel">Примеры <output id="count"></output></label><input type="range" id="frame" min="0" max="30" value="0" step="1"></div>
+<div class="segment"><button id="play" class="primary">Пауза</button><button id="reset">Сначала</button><button id="end">К итогу</button></div>
+<div class="between data"><div>Появилось <strong class="green" id="born"></strong></div><div>Исчезло <strong class="red" id="lost"></strong></div></div>
+<div class="line"></div>
+<div><div class="between">Стресс <strong id="stress" class="red"></strong></div><div class="meter"><div id="bar"></div></div><div class="between small"><span>Шаг обучения</span><span id="rate"></span></div></div>
+<p>Если ошибка выше недавнего среднего, стресс растёт. Чем он выше, тем больше шаг обучения. <span class="green">Зелёная</span> рамка отмечает усиление, <span class="red">оранжевая</span> ослабление.</p>
+</div>
+</section>
+<section id="trial" hidden>
+<div class="visual">
+<div class="between pulsehead"><strong class="blue" id="src"></strong><span class="small">20 нейронов</span></div>
+<canvas id="pulse" width="1360" height="580" role="img" aria-label="Верхний ряд принимает сигнал, нижний отвечает. Точки показывают импульсы в пути."></canvas>
+<div class="between pulsehead"><strong class="green" id="dst"></strong><span class="small">20 нейронов</span></div>
+<div class="between capline"><p>Импульсы одной пробы в замедлении</p><time id="ms" class="gold"></time></div>
+</div>
+<div class="side">
+<div class="segment" aria-label="Что предсказывать"><button data-dir="A">А. Сколько блоков?</button><button data-dir="B">Б. Какова высота?</button></div>
+<div><label class="sliderlabel" for="level"><span id="given"></span><output id="n"></output></label><input type="range" id="level" min="1" max="10" value="4"><div class="ends"><span>1</span><span>10</span></div></div>
+<div class="kpi"><div><span class="small">Средний ответ</span><strong class="big green" id="guess"></strong><span id="units"></span></div><div><span class="small">Правильный ответ</span><strong class="big" id="true"></strong><span id="unit2"></span></div></div>
+<p id="occurrences"></p>
+<div class="line"></div>
+<div class="segment"><button class="primary" id="pause">Пауза</button><button id="rerun">Повторить</button></div>
+</div>
+</section>
+<section id="results" class="results" hidden>
+<div class="segment"><button id="find">4 гипотезы</button><button id="stats">Все условия</button></div>
+<div id="discussion"><div class="findings" id="list"></div><p class="conclusion">Мы задали время первого сигнала. Остаётся проверить, будет ли робот сам обращаться к знакомому признаку раньше, если дать ему выбор.</p></div>
+<div id="fullData" hidden>
+<p>А. Ошибка в числе блоков. Б. Ошибка в высоте. Один уровень равен толщине обычного блока. Меньшая ошибка означает более точный прогноз.</p>
+<input class="mobile-toggle" type="checkbox" id="extra" style="display:none"><label class="mobile-toggle" for="extra" style="display:none"> Показать долю ответов и индекс направления</label>
+<div class="scroll"><table><thead><tr><th scope="col">Условия</th><th scope="col">Ошибка А</th><th scope="col">Ошибка Б</th><th scope="col" class="info">Ответы А / Б</th><th scope="col" class="info">Индекс DI</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Для каждой сети мы провели по 400 проб в каждом направлении. В таблице приведены медианы по 10 сетям. Среднюю абсолютную ошибку считаем по пробам с ответом. Доля ответов показывает, как часто сеть вообще отвечала.</p>
+<p>Индекс DI сравнивает число выходных импульсов в обоих направлениях. Положительное значение означает более сильный отклик при оценке количества. Само по себе число импульсов не говорит о точности.</p>
+</div>
+</section>
+</main>
+<footer><p id="hint"></p><div class="row"><button class="plain prev" id="prev">Назад</button><button id="next" class="primary">Дальше</button></div></footer>
+</div>
+<dialog id="about" aria-labelledby="modalHeading"><div class="between"><h2 id="modalHeading">О чём этот опыт?</h2><button class="plain" id="close" aria-label="Закрыть">×</button></div>
+<p>Положите ещё одну книгу на стопку. Книг станет больше, а верхняя обложка поднимется. Если положить книгу рядом, количество тоже вырастет, но высота останется прежней.</p>
+<p>Мы изучаем один возможный источник метафоры <strong>MORE IS UP</strong>. Если робот уже использовал высоту для движения, поможет ли этот опыт оценить количество предметов? Сеть получает два готовых признака. Понимание слов мы здесь не проверяем.</p>
+<h3>С чего начинается обучение?</h3>
+<p>Привод понимает 20 команд. Мы случайно распределили между ними 20 положений площадки. Робот пробует каждую команду 24 раза. Сначала срабатывает датчик положения. Затем камера сообщает высоту. Сеть учится по положению заранее предсказывать высоту.</p>
+<p>Дальше симулятор 300 раз собирает стопку из 10 одинаковых блоков. В начале каждого шага знакомое положение привода даёт подсказку. Через 20 миллисекунд после сигнала датчика мы показываем высоту и количество вместе.</p>
+<h3>Что происходит в сети?</h3>
+<p>В симуляторе Ene нейрон накапливает заряд. Достигнув порога, он посылает импульс. Путь между нейронами занимает время. По правилу STDP изменение веса зависит от того, когда пришёл импульс и когда сработала принимающая клетка. Сеть может образовывать новые связи и удалять ослабевшие.</p>
+<p>Для каждой пробы мы отключаем обучение и подсказки привода. Сеть получает только высоту или только количество. Для каждого направления мы проводим отдельную проверку.</p>
+<h3>Что показывает эта страница?</h3>
+<p>Это воспроизведение расчётов спайковой сети Ene на Python. Движение подъёмника схематично. На первых трёх экранах показана одна сеть. На четвёртом можно сравнить результаты десяти сетей с разными начальными связями. Время первого сигнала мы выбрали заранее.</p>
+<p class="small">Клавиши 1, 2, 3 и 4 переключают этапы. Пробел управляет воспроизведением.</p>
+</dialog>
+<script>
+'use strict';
+const data=__ENE_DATA__;
+const $=id=>document.getElementById(id);
+const set=(key,text)=>$(key).textContent=text;
+const fmt=(n,d=2)=>n==null?'нет ответа':n.toFixed(d).replace('.',',');
+const level=n=>Number.isInteger(n)?String(n):fmt(n,1);
+const dec=(n,one,two,many)=>!Number.isInteger(n)?two:n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?two:many;
+const unit=(n,height)=>height?dec(n,'уровень','уровня','уровней'):dec(n,'блок','блока','блоков');
+const links=n=>n+' '+dec(n,'связь','связи','связей');
+const names=['Подъёмник','Связи','Прогноз','Итоги'];
+const ids=['lift','connections','trial','results'];
+const steps=[
+['Как робот учится различать высоту?','Робот пробует 20 команд подъёмника и запоминает высоту каждой остановки. Пока обходимся без счёта.','Поможет ли этот навык оценить число блоков в стопке? Дальше проверим, как сеть связывает высоту и количество.'],
+['Как меняются связи в сети?','Складываем блоки по одному. Сначала срабатывает датчик положения. Через 20 мс сеть получает высоту и число блоков вместе. На каждый признак приходится по 20 нейронов.','В начале в обе стороны было по 210 связей. Каждая ячейка показывает связь между одной парой нейронов.'],
+['Какой из двух прогнозов точнее?','Отключаем подсказки привода и обучение. Сеть получает один признак и предсказывает другой. Один блок занимает один уровень высоты.','Попробуйте оба направления на уровне 4. Средний прогноз учитывает только пробы с ответом. Здесь показана одна сеть.'],
+['Что показали десять сетей?','Когда сигнал высоты приходил первым, во всех десяти сетях прогноз количества стал точнее, а прогноз высоты ухудшился.','Пилотный опыт MORE IS UP в спайковой сети Ene. Мы задали шкалы высоты и количества. Сеть училась связывать сигналы двух групп нейронов.']
+];
+let step=0,n=4,k=0,mode='A',t=0,playing=false,mark=0,previous=0,raf=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rigs=[163,517];
+const rigmarks=rigs.map((cx,i)=>{
+ let rails='';
+ for(const dx of [-83,83]){
+  rails+='<rect x="'+(dx-9)+'" y="12" width="18" height="261" rx="4" fill="url(#metal)"/><rect x="'+(dx-3)+'" y="12" width="6" height="261" fill="#17283c"/>';
+ }
+ let scale='';
+ for(let j=0;j<=10;j++){
+  const y=256-22*j;
+  scale+='<path d="M-104 '+y+'h'+(j%2?7:13)+'" stroke="#7993ad" stroke-width="2"/>';
+  if(!(j%2))scale+='<text x="-115" y="'+(y+6)+'" text-anchor="end" fill="#a2b7ce" font-size="18">'+j+'</text>';
+ }
+ const color=i?'#84edc2':'#ffa78f';
+ return '<g transform="translate('+cx+' 0)">'+
+  '<rect x="-72" y="17" width="144" height="254" rx="6" fill="url(#inside)"/>'+
+  '<path d="M-54 18v250M54 18v250" stroke="#37516b" stroke-width="3"/>'+
+  rails+scale+
+  '<rect x="-96" y="9" width="192" height="15" rx="5" fill="#4a637c"/><path d="M-88 12h176" stroke="#8ba1b7" stroke-width="2"/>'+
+  '<rect x="-109" y="267" width="218" height="22" rx="5" fill="url(#base)"/><path d="M-106 270H106" stroke="#7d99b3" stroke-width="2"/>'+
+  '<path d="M-94 289v6h30v-6 M64 289v6h30v-6" fill="#49647e"/><g id="motor'+i+'"><circle cx="0" cy="279" r="20" fill="#142438" stroke="#7991a8" stroke-width="2"/><path d="M0 279v-13" stroke="#ffda8b" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="279" r="4" fill="#ffda8b"/></g>'+
+  '<g id="platform'+i+'"><rect x="-98" y="-6" width="196" height="16" rx="4" fill="'+color+'"/><path d="M-96 6h192" stroke="#122235" opacity=".23" stroke-width="6"/><path d="M-44 -6v-8l9-10h70l9 10v8z" fill="#a4bfd9"/><rect x="-43" y="-15" width="86" height="9" rx="2" fill="#7d9bb9"/><circle cx="0" cy="-10.5" r="3" fill="'+color+'"/></g>'+
+  '<g transform="translate(70 14)"><rect x="-13" y="-14" width="27" height="20" rx="5" fill="#35516a" stroke="#7899b8"/><circle r="5" cy="-4" fill="#85d9ff"/><path d="M-4 7l-6 7h20L4 7" fill="#43647d"/></g>'+
+  '<g id="target'+i+'"><path d="M-101 0H107" stroke="#ffda8b" stroke-width="2.6" stroke-dasharray="8 6"/><path d="M106 0l11-6v12z" fill="#ffda8b"/><text id="targetLabel'+i+'" x="121" y="6" font-weight="600" font-size="20" fill="#ffda8b"></text></g></g>';
+}).join('');
+$('rig').innerHTML='<defs><linearGradient id="metal"><stop stop-color="#7191af"/><stop offset="1" stop-color="#39526c"/></linearGradient><linearGradient id="inside" x2="0" y2="1"><stop stop-color="#102336"/><stop offset="1" stop-color="#1b3650"/></linearGradient><linearGradient id="base" x2="0" y2="1"><stop stop-color="#476785"/><stop offset="1" stop-color="#2a4056"/></linearGradient></defs>'+rigmarks;
+const err=data.lift_error;
+const pts=err.map((v,i)=>[7+i*345/(err.length-1),53-v*120]);
+$('curve').innerHTML='<path d="M7 54h345" stroke="#3c526a"/><path d="M'+pts.join(' L')+' L352 54H7Z" fill="#7ad8ff" opacity=".09"/><polyline fill="none" stroke="#85d9ff" stroke-width="2.5" stroke-linejoin="round" points="'+pts.join(' ')+'"/><circle r="4" cx="352" cy="53" fill="#84edc2"/><text x="7" y="30" fill="#85d9ff" font-size="16">'+fmt(err[0]*10)+'</text><text x="341" y="42" fill="#84edc2" font-size="16">'+fmt(err.at(-1)*10,0)+'</text>';
+function liftSetup(){
+ const x=data.lift[n-1];$('goal').value=n;set('gValue',n+' из 10');
+ for(const [i,key] of ['before','after'].entries()){
+  const y=x[key]*10;
+  set(key,'Команда '+x['command_'+key]+'  /  '+level(y)+' '+unit(y,true));
+  $('target'+i).setAttribute('transform','translate(0 '+(256-22*n)+')');set('targetLabel'+i,n)
+ }
+ const detail=x.command_after===x.command_before?'Здесь первая команда сразу попала в цель. Попробуйте другую отметку.':'По команде '+x.command_before+' площадка поднялась на '+level(x.before*10)+' '+unit(x.before*10,true)+'. После обучения робот выбрал команду '+x.command_after+' и попал в цель.';
+ set('liftStory',detail+' Он научился по положению привода предсказывать высоту площадки.');
+}
+function liftDraw(){
+ const x=data.lift[n-1];
+ const z=Math.min(1,t/1.8),ease=z*z*(3-2*z);
+ for(const [i,key] of ['before','after'].entries()){
+  $('platform'+i).setAttribute('transform','translate(0 '+(256-220*x[key]*ease)+')');
+  $('motor'+i).setAttribute('transform','rotate('+(ease*x['command_'+key]*16-160)+' 0 279)');
+ }
+ if(z>=1)playing=false;
+}
+const maxWeight=Math.max(...data.frames.map(f=>Math.max(...f.A,...f.B)));
+function heat(){
+ const frame=data.frames[k],old=data.frames[k-1];
+ for(const d of ['A','B']){
+  const ctx=$(d.toLowerCase()+'Map').getContext('2d');ctx.clearRect(0,0,600,600);
+  frame[d].forEach((w,i)=>{
+   const q=w/maxWeight,x=Math.floor(i/20)*30,y=i%20*30;
+   ctx.fillStyle='rgb('+[18+113*q,37+168*q,59+164*q].map(Math.round)+')';ctx.fillRect(x,y,28,28);
+   if(old&&old[d][i]!==w&&t-mark<.58){
+    ctx.globalAlpha=.76*(1-(t-mark)/.58);ctx.strokeStyle=w>old[d][i]?'#84edc2':'#ffa78f';ctx.lineWidth=2.6;ctx.strokeRect(x+1.5,y+1.5,25,25);ctx.globalAlpha=1;
+   }
+  });
+  set(d.toLowerCase()+'Count',links(frame[d].filter(w=>w>0).length));
+ }
+ $('frame').value=k;set('count',frame.step+' / 3000');set('born','+'+frame.born);set('lost','−'+frame.lost);
+ set('stress',fmt(frame.stress));$('bar').style.width=(100*frame.stress)+'%';set('rate',fmt(frame.eta,6));
+}
+function network(){
+ if(t-mark>=.72){
+  if(k<30){k++;mark=t}
+  else {playing=false;mark=t-1}
+ }
+ heat()
+}
+function testSetup(){
+ const A=mode==='A',item=data.tests[n-1][mode];
+ for(const b of document.querySelectorAll('[data-dir]'))b.setAttribute('aria-pressed',String(b.dataset.dir===mode));
+ $('level').value=n;set('n',n);set('true',n);
+ set('given',A?'Высота стопки':'Число блоков');set('src',A?'Высота':'Количество');set('dst',A?'Количество':'Высота');
+ set('title',A?'Сколько блоков в стопке такой высоты?':'Какой высоты будет стопка из этих блоков?');
+ set('guess',fmt(item.mean==null?null:item.mean*(A?1:10)));set('units',item.mean==null?'':unit(1.1,!A));set('unit2',unit(n,!A));
+ set('occurrences',item.count+' '+dec(item.count,'ответ','ответа','ответов')+' за 40 проб. Здесь показана проба № '+item.trial+'.');
+}
+const ctx=$('pulse').getContext('2d'),X=id=>36+id*67.8,topY=53,botY=527;
+function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+const fired=(events,j,p)=>events.reduce((a,e)=>{const age=p-Math.floor(e/20);return age<0||j!==e%20?a:Math.max(a,Math.exp(-age/1.4))},0);
+function pulse(){
+ const v=data.tests[n-1][mode],weights=data.frames.at(-1)[mode],D=data.delays[mode],p=Math.min((5*t)%22,18),reached=new Float64Array(20);
+ ctx.clearRect(0,0,1360,580);
+ for(let i=0;i<20;i++)for(let j=0;j<20;j++){
+  const w=weights[i*20+j];if(!w)continue;
+  const r=Math.min(w/.25,1);
+  ctx.strokeStyle='rgba(137,185,217,'+(.033+.25*r*r)+')';ctx.lineWidth=1.1+r;
+  ctx.beginPath();ctx.moveTo(X(i),topY);ctx.lineTo(X(j),botY);ctx.stroke()
+ }
+ for(const evt of v.src){
+  const i=evt%20,start=Math.floor(evt/20);if(p<start)continue;
+  for(let j=0;j<20;j++){
+   const h=i*20+j;if(!weights[h])continue;
+   const dest=start+D[h],str=Math.min(weights[h]/.25,1);
+   if(dest<=18&&p>=dest)reached[j]=Math.max(reached[j],str*Math.exp(-(p-dest)/1.2));
+   if(p>dest||p>=18)continue;
+   const f=(p-start)/D[h],xx=X(i)*(1-f)+X(j)*f,yy=topY+f*(botY-topY);
+   ctx.globalAlpha=.5+.5*str;ctx.shadowColor='#ffda8b';ctx.shadowBlur=15;dot(xx,yy,5+2*str,'#ffd57f');ctx.shadowBlur=0;dot(xx,yy,2.1,'#fffae9');ctx.globalAlpha=1;
+  }
+ }
+ for(const [evts,y,color] of [[v.src,topY,'#85d9ff'],[v.dst,botY,'#84edc2']])for(let i=0;i<20;i++){
+  const q=fired(evts,i,p),a=Math.max(q,y===botY?reached[i]*.42:0),r=11+11*a;
+  if(a>.01){ctx.globalAlpha=.33*a;dot(X(i),y,r+13,color);ctx.globalAlpha=1}
+  dot(X(i),y,r+1.9,a>.08?color:'#6e8fae');dot(X(i),y,r,a>.08?color:'#223b55');if(q>.09)dot(X(i),y,3.8,'#fff')
+ }
+ set('ms',fmt(p,1)+' мс')
+}
+const summary=data.summary,main=summary.body,shuffled=summary.shuffled;
+const experiments={body:'Подъёмник и ранняя высота',initial:'До обучения',direct:'Ранняя высота без подъёмника',mirror:'Раннее количество',none:'Без раннего сигнала',sync:'Сигналы одновременно',wrong:'Перепутан сигнал привода',shuffled:'Высоты перемешаны',fixed:'Набор связей фиксирован',low:'Постоянный малый шаг',high:'Постоянный большой шаг',shuffled_stress:'Шаги обучения перемешаны'};
+const percent=v=>(v*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
+$('rows').innerHTML=Object.entries(experiments).map(([m,title])=>{
+ const row=summary[m];
+ return '<tr class="'+(m==='body'?'hl':'')+'"><th scope="row">'+title+'</th><td>'+fmt(row.a)+'</td><td>'+fmt(row.b)+'</td><td class="info">'+percent(row.coverageA)+' / '+percent(row.coverageB)+'</td><td class="info">'+fmt(row.di,3)+'</td></tr>'
+}).join('');
+const findings=[
+ ['Важны ли верные пары?','С верными парами ошибка в числе блоков составила <b>'+fmt(main.a)+'</b>, с перемешанными высотами <b>'+fmt(shuffled.a)+'</b>. При этом на перемешанных парах сеть давала больше импульсов. Сильный отклик ещё не означает верного ответа.'],
+ ['Что задаёт направление?','С ранним сигналом высоты ошибка в количестве составила <b>'+fmt(main.a)+'</b> блока, в высоте <b>'+fmt(main.b)+'</b> уровня. Когда первым пришёл сигнал количества, все сети точнее оценивали высоту. Ранний сигнал высоты без подъёмника тоже дал преимущество в оценке количества.'],
+ ['Помог ли стресс?','Ошибка в числе блоков со стрессом составила <b>'+fmt(main.a,3)+'</b>, после перестановки тех же шагов обучения <b>'+fmt(summary.shuffled_stress.a,3)+'</b>. Разница мала. За 3 000 примеров ни одна сеть со стрессом не достигла критерия стабильности. Для этого веса должны были меняться меньше чем на 1% в каждой из трёх последних серий.'],
+ ['Что меняется при переносе?','Без дообучения проверили тонкие блоки и числовые уровни воды. Корреляция Спирмена между высотой и ответом выросла с <b>'+fmt(summary.initial.thin_rho)+'</b> до <b>'+fmt(main.thin_rho)+'</b> для блоков и с <b>'+fmt(summary.initial.water_rho)+'</b> до <b>'+fmt(main.water_rho)+'</b> для воды. Ошибка на тонких блоках достигла <b>'+fmt(main.thin_mae)+'</b> блока. Четыре обычных блока и восемь тонких дают одну высоту.']
+];
+$('list').innerHTML=findings.map(([q,a],i)=>'<article><h2><span>H'+(i+1)+'</span>'+q+'</h2><p>'+a+'</p></article>').join('');
+function showResults(full){
+ $('discussion').hidden=full;$('fullData').hidden=!full;
+ $('stats').setAttribute('aria-pressed',String(full));$('find').setAttribute('aria-pressed',String(!full))
+}
+function runLabel(){set('play',playing?'Пауза':k===30?'Повторить':'Пуск');set('pause',playing?'Пауза':'Пуск')}
+function animate(now){
+ raf=0;if(!playing||document.hidden||$('about').open)return;
+ const elapsed=previous?Math.min(.1,(now-previous)/1000):0;previous=now;t+=elapsed;
+ if(step===0)liftDraw();else if(step===1)network();else if(step===2)pulse();
+ if(playing)raf=requestAnimationFrame(animate);else runLabel()
+}
+function run(on){
+ playing=on;previous=0;if(raf)cancelAnimationFrame(raf);raf=0;runLabel();
+ if(playing&&!document.hidden&&!$('about').open)raf=requestAnimationFrame(animate)
+}
+function start(force){
+ t=0;mark=0;const go=force||!reduce;
+ if(step===0){liftSetup();if(!go)t=2;liftDraw()}
+ else if(step===1){k=go?0:30;heat()}
+ else if(step===2){testSetup();if(!go)t=2.2;pulse()}
+ run(go&&step!==3);
+}
+function select(which,resume=false){
+ step=which;
+ for(const b of document.querySelectorAll('[data-step]'))b.setAttribute('aria-pressed',String(+b.dataset.step===step));
+ ids.forEach((id,i)=>$(id).hidden=i!==step);
+ const [title,subtitle,hint]=steps[step];set('title',title);set('subtitle',subtitle);set('hint',hint);
+ $('prev').hidden=step===0;set('next',step===3?'К началу':'Далее · '+names[step+1]);
+ if(step===3)showResults(false);
+ start(false);
+ if(resume){window.scrollTo(0,0);$('title').focus({preventScroll:true})}
+}
+function toggle(){
+ if(!playing&&((step===0&&t>=1.8)||(step===1&&k===30)))start(true);
+ else run(!playing);
+}
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>select(+b.dataset.step);
+for(const b of document.querySelectorAll('[data-dir]'))b.onclick=()=>{mode=b.dataset.dir;start(false)};
+$('prev').onclick=()=>select(Math.max(0,step-1),true);
+$('next').onclick=()=>select((step+1)%4,true);
+$('replay').onclick=$('reset').onclick=$('rerun').onclick=()=>start(true);
+$('play').onclick=$('pause').onclick=toggle;
+$('goal').oninput=$('level').oninput=e=>{n=+e.target.value;start(false)};
+function jump(value){run(false);k=+value;mark=t-.65;heat();runLabel()}
+$('frame').oninput=e=>jump(e.target.value);
+$('end').onclick=()=>jump(data.frames.length-1);
+$('find').onclick=()=>showResults(false);$('stats').onclick=()=>showResults(true);
+$('openAbout').onclick=()=>{$('about').showModal();$('about').scrollTop=0;run(playing)};
+$('close').onclick=()=>$('about').close();
+$('about').onclose=()=>run(playing);
+$('about').onclick=e=>{const box=$('about').getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)$('about').close()};
+$('expand').hidden=!document.fullscreenEnabled;
+$('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('expand').hidden=true}};
+document.addEventListener('fullscreenchange',()=>{const title=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';$('expand').setAttribute('aria-label',title);$('expand').title=title});
+document.addEventListener('visibilitychange',()=>run(playing));
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||$('about').open||e.target.tagName==='INPUT')return;
+ if(/^[1-4]$/.test(e.key)){e.preventDefault();select(+e.key-1,true)}
+ else if(e.code==='Space'&&step!==3&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+});
+select(0);
+</script>
+</body>
+</html>

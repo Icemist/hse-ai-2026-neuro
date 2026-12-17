@@ -4,3 +4,4 @@
 *.pptx binary
 results/*.csv linguist-generated=true
 experiment/demo.json linguist-generated=true
+index.html linguist-generated=true
