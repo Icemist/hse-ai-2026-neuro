@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Опыт высоты · Ene</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#0d1624;color:#edf5ff;font:17px 'Segoe UI',Arial,sans-serif}
+main{width:min(1600px,100%,calc((100svh - 118px)*16/9))}nav{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}
+button{font:inherit;border:1px solid #405974;border-radius:7px;background:#17283e;color:#edf5ff;padding:8px 15px;cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{border-color:#7fd2fc;background:#25465f}button[aria-pressed=true]{color:#a7e6ff}
+canvas{display:block;width:100%;height:auto;outline:none}#play{background:#9cdfff;color:#0b243c;font-weight:600;min-width:8em}#controls{padding:9px 2%;gap:15px;min-height:55px}input{flex:1;min-width:130px;max-width:640px;accent-color:#80d6fc;cursor:pointer}output{min-width:150px;color:#b9cee4;font-variant-numeric:tabular-nums}#label{min-width:105px}#directions{display:flex;gap:6px}[hidden]{display:none!important}
+@media(max-width:1250px),(max-height:780px){body{font-size:14px}nav{gap:5px;padding:7px 0}button{padding:7px 10px}main{width:min(1600px,100%,calc((100svh - 105px)*16/9))}#controls{gap:9px;min-height:48px}output{min-width:125px}}
+@media(orientation:portrait){main{width:100%}#controls{flex-wrap:wrap}nav{padding:10px 4px}button{font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){main{width:min(100%,calc((100svh - 87px)*16/9))}body{font-size:12px}button{padding:5px 8px}nav{padding:5px 0}#controls{min-height:40px;padding:5px 2%}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Этапы опыта">
+<button data-scene="0">1 · Подъёмник</button><button data-scene="1">2 · Связи</button><button data-scene="2">3 · Два направления</button><button data-scene="3">4 · Десять сетей</button>
+</nav>
+<canvas id="scene" width="1600" height="900" tabindex="0" aria-label="Учебная симуляция: опыт высоты, обучение связей и реальные спайки Ene"></canvas>
+<nav id="controls" aria-label="Управление опытом">
+<button id="play">Пауза</button><button id="restart">Сначала</button>
+<span id="label">Цель</span><input id="seek" type="range" min="1" max="10" step="1" value="4" aria-label="Выбрать уровень"><output id="position"></output>
+<span id="directions" hidden><button data-direction="A">А · V → Q</button><button data-direction="B">Б · Q → V</button></span>
+<button id="findings" aria-pressed="false" hidden>Выводы по четырём гипотезам</button>
+</nav>
+</main>
+<script>
+'use strict';
+const DATA=__DATA__;
+const canvas=document.getElementById('scene'),c=canvas.getContext('2d');
+const $=id=>document.getElementById(id),TAU=Math.PI*2;
+const C={bg:'#0d1624',ink:'#edf5ff',dim:'#afc3d9',line:'#2b415a',blue:'#7fd2fc',teal:'#8ae6b9',gold:'#ffd087',coral:'#ffa38d',panel:'#142437'};
+const WEIGHT_MAX=DATA.frames.reduce((maximum,frame)=>Math.max(maximum,...frame.A,...frame.B),1e-12);
+const state={scene:0,level:4,direction:'A',index:0,time:0,playing:true,changed:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const fmt=(n,d=2)=>n==null?'нет ответа':(Math.abs(Number(n))<.5*Math.pow(10,-d)?0:Number(n)).toFixed(d).replace('.',',');
+function text(s,x,y,size=25,color=C.ink,weight=400,align='left'){
+ c.font=weight+' '+size+'px "Segoe UI",Arial,sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),x,y);
+}
+function line(x,y,u,v,color=C.line,width=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function dot(x,y,r,color,border){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.5;c.stroke()}}
+function rect(x,y,w,h,color,r=0,border){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=color;c.fill();if(border){c.strokeStyle=border;c.lineWidth=1.5;c.stroke()}}
+function header(title,sub){
+ c.fillStyle=C.bg;c.fillRect(0,0,1600,900);text('Ene',55,47,28,C.blue,600);text(state.scene===3?'СИМУЛЯЦИЯ':'СИМУЛЯЦИЯ · СЕТЬ '+DATA.seed,1545,47,17,C.dim,500,'right');
+ text(title,55,104,43,C.ink,600);if(sub)text(sub,57,151,23,C.dim);line(55,184,1545,184);
+}
+function footer(s){line(55,824,1545,824);text(s,57,862,23,C.dim)}
+function robot(x,y){
+ rect(x-48,y-25,96,60,'#253f58',21,C.blue);dot(x-25,y+40,15,'#0b1321',C.dim);dot(x+25,y+40,15,'#0b1321',C.dim);
+ rect(x-37,y-72,74,45,'#34516a',12,C.blue);dot(x-17,y-49,6,C.blue);dot(x+17,y-49,6,C.blue);line(x,y-74,x,y-94,C.dim,3);dot(x,y-98,5,C.gold);
+}
+function liftAt(x,top,actual,target,col,caption,command){
+ const base=656,range=370,ty=base-range*target,ay=base-range*actual;
+ text(caption,x+90,233,29,col,600,'center');
+ line(x,base,x,base-range-20,'#4a637c',12);line(x+180,base,x+180,base-range-20,'#4a637c',12);
+ for(let i=0;i<=10;i++)line(x-8,base-range*i/10,x+8,base-range*i/10,C.dim,1.3);
+ c.setLineDash([9,8]);line(x-60,ty,x+247,ty,C.gold,2.4);c.setLineDash([]);text('цель',x+253,ty,21,C.gold);
+ rect(x-24,ay-12,228,25,col,6);rect(x+54,ay-33,72,21,'#b7d2e7',5);
+ rect(x+52,base+12,76,45,'#203c55',9,C.dim);const angle=-Math.PI*.8+command/10*Math.PI*1.6;
+ dot(x+90,base+34,21,'#14283d',C.blue);line(x+90,base+34,x+90+16*Math.cos(angle),base+34+16*Math.sin(angle),C.gold,3);
+ text('привод',x+90,base+83,20,C.dim,400,'center');
+}
+function sceneLift(){
+ header('Как поднять площадку до отметки?','Робот пробует 20 команд и запоминает, на какой высоте останавливается площадка.');
+ const item=DATA.lift[state.level-1],progress=clamp(state.time/1.45,0,1),ease=1-Math.pow(1-progress,3);
+ robot(118,662);line(178,600,286,515,C.line,2);text('камера',116,755,21,C.dim,400,'center');
+ liftAt(386,0,item.before*ease,item.target,C.coral,'До опыта',item.command_before);
+ liftAt(1090,0,item.after*ease,item.target,C.teal,'После опыта',item.command_after);
+ const errors=DATA.lift_error||[],x0=760,y0=570,width=192,height=120,max=Math.max(.001,...errors);
+ text('Ошибка движения',850,386,23,C.dim,500,'center');
+ if(errors.length){
+  c.beginPath();errors.forEach((v,i)=>{const x=x0+i*width/Math.max(1,errors.length-1),y=y0-v/max*height;i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle=C.blue;c.lineWidth=3.5;c.stroke();
+  text('начало',x0,y0+35,18,C.dim);text('конец',x0+width,y0+35,18,C.dim,400,'right');
+ }
+ footer('Слова и число предметов здесь ещё не нужны. Сначала связываем движение с видимой высотой.');
+}
+function heatColor(w,max){const t=clamp(w/Math.max(max,.000001),0,1);return 'rgb('+Math.round(18+113*t)+','+Math.round(37+168*t)+','+Math.round(59+164*t)+')'}
+function mapWeights(w,old,x,y,source,target){
+ const size=360,cell=18,max=WEIGHT_MAX;
+ text(source,x+size/2,y-31,23,C.blue,500,'center');
+ c.save();c.translate(x-45,y+size/2);c.rotate(-Math.PI/2);text(target,0,0,23,C.teal,500,'center');c.restore();
+ const glow=clamp(1-(state.time-state.changed)/1.2,0,1);
+ for(let i=0;i<20;i++)for(let j=0;j<20;j++){
+  const k=i*20+j,v=w[k],px=x+i*cell,py=y+j*cell;
+  c.fillStyle=heatColor(v,max);c.fillRect(px,py,cell-1,cell-1);
+  if(old&&v!==old[k]&&glow>0){c.globalAlpha=.6*glow;c.strokeStyle=v>old[k]?C.teal:C.coral;c.lineWidth=1.7;c.strokeRect(px+.8,py+.8,cell-2.6,cell-2.6);c.globalAlpha=1}
+ }
+ text('20 × 20 возможных связей',x+size/2,y+size+29,20,C.dim,400,'center');
+}
+function sceneLearning(){
+ header('Как меняются связи во время обучения?','Светлые клетки показывают сильные связи. Зелёная рамка отмечает усиление, оранжевая отмечает ослабление.');
+ const f=DATA.frames[state.index],old=state.index?DATA.frames[state.index-1]:null;
+ text('Высота → количество',375,222,31,C.ink,600,'center');text('Количество → высота',1225,222,31,C.ink,600,'center');
+ mapWeights(f.A,old?.A,195,297,'Связей   '+f.A.filter(w=>w>0).length,'Количество');
+ mapWeights(f.B,old?.B,1045,297,'Связей   '+f.B.filter(w=>w>0).length,'Высота');
+ const s=clamp(f.stress||0,0,1);dot(800,375,65,'#1b2c40',C.line);
+ c.beginPath();c.arc(800,375,65,-Math.PI/2,-Math.PI/2+TAU*s);c.strokeStyle=C.coral;c.lineWidth=10;c.stroke();
+ text(fmt(s),800,374,34,C.coral,600,'center');text('стресс',800,464,24,C.dim,400,'center');
+ text('Уроков  '+f.step,800,540,27,C.ink,600,'center');
+ text('Новых связей  '+f.born,800,585,22,C.teal,500,'center');
+ text('Удалено  '+f.lost,800,623,22,C.coral,500,'center');
+ text('Шаг  '+fmt(f.eta,6),800,666,21,C.dim,500,'center');
+ const y=766;line(253,y,1347,y,C.line,4);dot(350,y,8,C.blue);dot(1100,y,8,C.gold);
+ text('Сенсор положения',350,y-38,24,C.blue,500,'center');text('Высота + количество',1100,y-38,24,C.gold,500,'center');
+ text('раньше на 20 мс',724,y+32,22,C.dim,400,'center');
+ footer('Знакомое положение привода заранее возбуждает нейроны высоты. Ошибки в обоих прогнозах влияют на шаг обучения.');
+}
+function pulse(events,cell,phase){let a=0;for(const z of events||[]){const dt=phase-Math.floor(z/20);if(z%20===cell&&dt>=0)a=Math.max(a,Math.exp(-dt/1.4))}return a}
+function sceneTest(){
+ const direction=state.direction,test=DATA.tests[state.level-1][direction],w=DATA.frames.at(-1)[direction],delays=DATA.delays[direction];
+ const forward=direction==='A',phase=state.time%24,x=i=>386+55.2*i,top=285,bottom=632;
+ header(forward?'Сколько блоков в стопке такой высоты?':'Какой высоты будет стопка из этих блоков?',forward?'А. Сеть получает только высоту. Датчик привода отключён, веса закреплены.':'Б. Сеть получает только количество. Датчик привода отключён, веса закреплены.');
+ text(forward?'Высота':'Количество',63,269,29,C.blue,600);
+ text(forward?'Количество':'Высота',63,631,29,C.teal,600);
+ if(forward){
+  rect(66,303,42,100,'#213349',3);
+  rect(66,403-state.level*10,42,state.level*10,C.blue,3);
+  line(59,403-state.level*10,116,403-state.level*10,C.gold,3);
+  text('Уровень '+state.level,140,354,25,C.ink,600);
+ }else{
+  for(let i=0;i<state.level;i++)rect(66+i%5*37,300+Math.floor(i/5)*35,28,28,C.gold,4);
+  text('Блоков   '+state.level,65,395,25,C.ink,600);
+ }
+ text('Средний ответ',65,439,23,C.dim);
+ text(test.mean==null?'нет ответа':fmt(test.mean*(forward?1:10),2),65,489,48,C.teal,600);
+ text(forward?'Число блоков':'Уровень стопки',67,534,21,C.dim);
+ text('Ответов '+test.count+' / 40',65,703,22,C.dim);
+ const arrivals=new Float64Array(20);
+ for(let i=0;i<20;i++)for(let j=0;j<20;j++){
+  const k=i*20+j,v=w[k];if(v<=0)continue;const strength=clamp(v/.25,0,1);
+  line(x(i),top,x(j),bottom,'rgba(137,185,217,'+(.008+.15*strength*strength)+')',.6+strength);
+ }
+ for(const event of test.src){
+  const i=event%20,start=Math.floor(event/20),age=phase-start;if(age<0)continue;
+  for(let j=0;j<20;j++){
+   const k=i*20+j;if(w[k]<=0)continue;
+   const arrival=start+delays[k],strength=clamp(w[k]/.25,0,1);
+   if(arrival<=18&&phase>=arrival)arrivals[j]=Math.max(arrivals[j],strength*Math.exp(-(phase-arrival)/1.2));
+   if(phase>=18||phase>arrival+.15)continue;
+   const p=clamp(age/delays[k],0,1),px=x(i)*(1-p)+x(j)*p,py=top+(bottom-top)*p;
+   c.save();c.globalAlpha=.3+.7*strength;c.shadowColor=C.gold;c.shadowBlur=12;dot(px,py,3+2*strength,C.gold);c.shadowBlur=0;dot(px,py,1.2,'#fff6dd');c.restore();
+  }
+ }
+ for(let i=0;i<20;i++)for(const [events,y,color,received] of [[test.src,top,C.blue,0],[test.dst,bottom,C.teal,arrivals[i]]]){
+  const fired=pulse(events,i,phase),active=Math.max(fired,.5*received),r=8+8*fired+2*received;
+  if(active>.01){c.save();c.globalAlpha=.24*active;dot(x(i),y,r+10,color);c.restore()}
+  dot(x(i),y,r,active>.08?color:'#243c55',active>.08?color:'#64829d');
+  if(fired>.12){c.save();c.globalAlpha=fired;dot(x(i)-1,y-1,3,'#f8ffff');c.restore()}
+ }
+ text('20 нейронов',1455,224,21,C.dim,400,'right');text('20 нейронов',1455,687,21,C.dim,400,'right');
+ line(390,757,1455,757,C.line,5);const marker=390+1065*clamp(phase/18,0,1);dot(marker,757,7,C.gold);
+ text(fmt(Math.min(phase,18),1)+' мс',1455,792,22,C.gold,500,'right');text('Замедленный показ одной реальной пробы',390,792,22,C.dim);
+ footer('Слева среднее по пробам с ответом. На схеме импульсы одной пробы. Один уровень равен толщине обычного блока.');
+}
+const modes={body:'Опыт высоты',direct:'Ранний сигнал без подъёмника',none:'Без первого этапа',shuffled:'Перемешаны пары V и Q',wrong:'Перепутан сигнал привода',sync:'V и Q одновременно',mirror:'Раньше приходит Q',low:'Постоянный малый шаг',high:'Постоянный большой шаг',shuffled_stress:'Перемешан стресс',fixed:'Состав связей фиксирован'};
+function sceneSummary(){
+ header('Что изменилось в десяти сетях?','Медианы по '+DATA.seeds+' запускам. Ошибка считается по пробам с ответом.');
+ text('Условия',73,224,23,C.dim);text('V → Q',870,213,26,C.blue,600,'center');text('Q → V',1090,213,26,C.teal,600,'center');
+ text('ошибка в блоках',870,245,18,C.dim,400,'center');text('ошибка по высоте',1090,245,18,C.dim,400,'center');
+ text('DI',1285,225,25,C.gold,600,'center');text('Ответы А / Б',1480,225,20,C.dim,500,'center');
+ const rows=[...DATA.summary];if(DATA.direct)rows.splice(1,0,{...DATA.direct,mode:'direct'});
+ const maximum=Math.max(1,...rows.flatMap(r=>[r.a||0,r.b||0]));
+ rows.forEach((row,i)=>{
+  const y=294+i*48;if(row.mode==='body')rect(57,y-22,1490,44,'#1b3444',7);
+  text(modes[row.mode]||row.mode,76,y,24,row.mode==='body'?C.ink:C.dim,row.mode==='body'?600:400);
+  for(const [key,x,col] of [['a',870,C.blue],['b',1090,C.teal]]){
+   c.save();c.globalAlpha=.13;rect(x-75,y-14,150*clamp((row[key]||0)/maximum,0,1),29,col,4);c.restore();
+   text(fmt(row[key]),x,y,25,col,600,'center');
+  }
+  text(fmt(row.di),1285,y,25,row.di>=0?C.gold:C.coral,600,'center');
+  text(Math.round(row.coverageA*100)+'% / '+Math.round(row.coverageB*100)+'%',1480,y,22,C.dim,400,'center');
+ });
+ line(55,824,1545,824);text('Ранний сигнал высоты без подъёмника тоже дал преимущество А.',57,849,23,C.gold);
+ text('В задаче Б единицей высоты служит толщина блока. Положительный DI означает более сильный отклик V → Q.',57,883,20,C.dim);
+}
+function sceneFindings(){
+ const table=Object.fromEntries(DATA.summary.map(r=>[r.mode,r]));
+ const b=table.body,s=table.shuffled;
+ header('Что показал опыт?','Десять сетей. А оценивает количество по высоте. Б оценивает высоту по количеству.');
+ const rows=[
+  ['H1','Важны ли пары?','Ошибка А с верными парами '+fmt(b.a)+' блока, с перемешанными '+fmt(s.a)+'.',
+   'У перемешанных пар отклик сильнее. Само число импульсов не говорит о точности.'],
+  ['H2','Что задаёт направление?','При ранней высоте точнее А. При раннем количестве точнее Б.',
+   'Высота без подъёмника дала похожую ошибку А ('+fmt(DATA.direct.a)+'). Время сигнала задавали мы.'],
+  ['H3','Помогает ли стресс?','Ошибка А со стрессом '+fmt(b.a,3)+', с перемешанным стрессом '+fmt(table.shuffled_stress.a,3)+'.',
+   'Разница мала. Стабилизации за 3 000 уроков достигли '+b.stable+' из '+DATA.seeds+' сетей со стрессом.'],
+  ['H4','Что переносится?','На тонких блоках прогноз растёт с высотой, но ошибка А увеличилась до '+fmt(b.thin_mae)+'.',
+   'Условие с жидкостью проверяет только зависимость от заданного уровня.']
+ ];
+ rows.forEach(([h,q,result,detail],i)=>{
+  const y=246+153*i;
+  text(h,56,y,31,C.gold,600);text(q,142,y,26,C.ink,600);
+  text(result,523,y,25,C.teal,600);text(detail,523,y+45,23,C.dim);
+  if(i<3)line(55,y+93,1545,y+93,C.line);
+ });
+ footer('Мы задали шкалы высоты и количества. Сеть училась связывать сигналы двух групп нейронов.');
+}
+function render(){[sceneLift,sceneLearning,sceneTest,state.findings?sceneFindings:sceneSummary][state.scene]()}
+function controls(){
+ $('findings').hidden=state.scene!==3;
+ $('findings').textContent=state.findings?'Вернуться к таблице':'Выводы по четырём гипотезам';
+ $('findings').setAttribute('aria-pressed',String(!!state.findings));
+ document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scene)===state.scene)));
+ document.querySelectorAll('[data-direction]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.direction===state.direction)));
+ const last=DATA.frames.length-1;$('seek').hidden=state.scene===3;$('label').hidden=state.scene===3;$('position').hidden=state.scene===3;
+ $('play').hidden=state.scene===3;$('restart').hidden=state.scene===3;$('directions').hidden=state.scene!==2;
+ $('play').textContent=state.playing?'Пауза':'Пуск';
+ $('seek').min=state.scene===1?0:1;$('seek').max=state.scene===1?last:10;
+ $('seek').value=state.scene===1?state.index:state.level;
+ $('label').textContent=state.scene===0?'Выбрать цель':state.scene===1?'Опыт':'Уровень';
+ $('position').textContent=state.scene===0?'':state.scene===1?DATA.frames[state.index].step+' / '+DATA.frames.at(-1).step:String(state.level);
+}
+function choose(scene){state.scene=scene;state.time=0;state.changed=0;state.playing=scene!==3;state.findings=false;if(scene===1)state.index=0;nextFrame=.65;controls();render()}
+$('findings').onclick=()=>{state.findings=!state.findings;controls();render()};
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>choose(Number(b.dataset.scene)));
+document.querySelectorAll('[data-direction]').forEach(b=>b.onclick=()=>{state.direction=b.dataset.direction;state.time=0;controls();render()});
+$('play').onclick=()=>{state.playing=!state.playing;controls()};
+$('restart').onclick=()=>{state.time=0;state.changed=0;nextFrame=.65;if(state.scene===1)state.index=0;state.playing=true;controls();render()};
+$('seek').oninput=()=>{
+ if(state.scene===1){state.index=Number($('seek').value);state.changed=state.time;state.playing=false}else{state.level=Number($('seek').value);state.time=0;state.playing=true}
+ controls();render();
+};
+canvas.onclick=()=>{if(state.scene!==3){state.playing=!state.playing;controls()}};
+window.onkeydown=e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();$(state.scene===3?'findings':'play').click()}if(/^Digit[1-4]$/.test(e.code))choose(Number(e.code.slice(-1))-1)};
+let previous=performance.now(),nextFrame=0;
+function tick(now){
+ const elapsed=Math.min(.1,(now-previous)/1000);previous=now;
+ if(state.playing){
+  state.time+=elapsed*(state.scene===2?5:1);
+  if(state.scene===1&&state.time>=nextFrame){
+   nextFrame=state.time+.65;
+   if(state.index<DATA.frames.length-1){state.index++;state.changed=state.time;controls()}else{state.playing=false;controls()}
+  }
+  render();
+ }
+ requestAnimationFrame(tick);
+}
+window.demoState=state;window.demoData=DATA;window.demoRender=render;
+choose(0);requestAnimationFrame(tick);
+</script>
+</body></html>
