@@ -1,72 +1,150 @@
+<div align="center">
+
 # MORE IS UP in a Spiking Neural Network
 
-**HSE University · Introduction to Neurocognitive Computing · 2026**  
-Alexey Voronov and Daria Marysheva
+### Learning a height–quantity association without language
 
-When objects are stacked, both their number and the height of the pile increase. A similar association appears in expressions such as “prices go up”. Our project explores whether the timing of neural signals can make a learned association between height and quantity stronger in one direction than the other.
+**HSE University · Introduction to Neurocognitive Computing · 2026**
+
+Alexey Voronov & Daria Marysheva
+
+[Project overview](OVERVIEW.md) · [Full research report](docs/PROJECT_REPORT.md) · [Interactive demonstration](index.html)
+
+</div>
+
+> **Research question:** Can the timing of neural activity make the association between height and quantity stronger in one direction, without language?
+
+When we stack blocks, their number and total height increase together. This recurring experience motivates the primary conceptual metaphor **MORE IS UP**, as in “prices go up”. We investigate a possible neural learning mechanism behind this association, not the spontaneous emergence of a linguistic metaphor.
+
+| Motor calibration | Associative learning | Evaluation |
+| :---: | :---: | :---: |
+| 480 lift movements | 3,000 block presentations | 10 matched initial networks |
+
+*Exploratory computational pilot · Initial draft: November 2026 · Results updated: December 2026*
 
 ## Start here
 
 | Resource | What you will find |
 | --- | --- |
-| **[Project overview](OVERVIEW.md)** | A short, accessible introduction for peer review: research problem, hypotheses, methods, results and limitations. Start here if you are new to the project. |
-| **[Full project report](docs/PROJECT_REPORT.md)** | Research background, experimental design, evaluation, analysis, technical specification and future research. |
-| **[Interactive demonstration](index.html)** | A browser-based illustration of the recorded experiment. Download and open the HTML file locally to interact with it; no Python installation is required. GitHub's file viewer itself displays the source. |
+| 📖 **[Project overview](OVERVIEW.md)** | A concise, non-technical introduction to the research question, hypotheses, methods and conclusions. Recommended for peer review. |
+| 📄 **[Full project report](docs/PROJECT_REPORT.md)** | Research background, experimental design, evaluation, results, limitations, technical specification and future research. |
+| 🖥️ **[Interactive demonstration](index.html)** | A visual replay of the lift, neural activity and learned responses. Download or clone the repository and open `index.html` in a browser; no Python installation is needed for the demo. GitHub's file viewer displays the source. |
 
-## Main result
+## How the experiment works
 
-In ten matched initial networks, an early height signal produced more accurate quantity predictions from height than height predictions from quantity. Reversing the cue order reversed the advantage. A direct early height signal without the simulated lift produced a similar effect.
+```mermaid
+flowchart TD
+    CAL["1. Motor calibration<br/>480 lift movements<br/>Learn position → height"]:::cal
+    EARLY["Early height cue<br/>V · 1–4 ms"]:::height
+    PAIR["Correlated experience<br/>Height V + quantity Q<br/>20–49 ms"]:::pair
+    LEARN["2. Associative learning<br/>3,000 block presentations<br/>STDP updates V ↔ Q"]:::learn
+    TEST["3. Frozen-weight evaluation<br/>Early cue disabled"]:::test
+    A["V → Q<br/>Predict number of blocks"]:::height
+    B["Q → V<br/>Predict stack height"]:::qty
 
-This supports a timing-based explanation of directional asymmetry in the model. It does **not** establish that the agent independently learns which concept to process first, that motor experience is necessary, or that a conceptual metaphor emerges from scratch.
+    CAL --> EARLY
+    EARLY --> LEARN
+    PAIR --> LEARN
+    LEARN --> TEST
+    TEST --> A
+    TEST --> B
+
+    classDef cal fill:#e0e7ff,stroke:#4f46e5,color:#312e81,stroke-width:2px
+    classDef height fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef pair fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef learn fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+    classDef test fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef qty fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+```
+
+- **V (verticality)** and **Q (quantity)** are predefined populations of 20 spiking neurons each.
+- During training, the calibrated lift provides an early height cue. Height and quantity are then presented together; spike-timing-dependent plasticity (STDP) modifies both projections.
+- During evaluation, learning and the early cue are switched off. Each prediction direction is tested separately.
+
+## What we found
+
+**The order of neural activation matters.** Earlier height activation favored predictions of quantity; earlier quantity activation reversed the advantage. Without an early cue, the directional index was close to zero.
+
+| Experimental condition | Height → quantity MAE ↓ | Quantity → height MAE ↓ | Direction index |
+| --- | ---: | ---: | ---: |
+| Initial network | 2.83 | 2.51 | −0.005 |
+| 🔵 **Early height (main)** | **1.44** | 4.47 | **+0.472** |
+| No early cue | 3.79 | 3.70 | +0.005 |
+| Early cue moved to joint input | 4.05 | 3.66 | +0.001 |
+| 🟠 **Early quantity (reversed)** | 4.64 | **1.33** | **−0.502** |
+| Direct early height (without lift) | 1.38 | 4.63 | +0.500 |
+
+Values are medians across ten matched initial networks. Mean absolute error (MAE) is calculated on responding trials: blocks for quantity and standard block-height levels for height. Main-condition response coverage was 100% and 95%, respectively. The direction index measures relative effective connectivity (positive favors V → Q; negative favors Q → V), not prediction accuracy.
+
+### Hypothesis outcomes
+
+| Research hypothesis | Outcome | Key evidence |
+| --- | --- | --- |
+| H1 · Correlated experience | 🟡 Partially supported | Quantity error: 1.44 vs 2.53 blocks with shuffled pairs; the original connectivity criterion was not met. |
+| H2 · Directionality | 🟢 Timing prediction supported | Reversing the early cue reversed the directional preference in all ten matched runs. |
+| H3 · Stress-regulated learning | 🔴 Not supported as formulated | 0/10 dynamic-stress runs stabilized vs 8/10 low-rate baseline runs; shuffled stress and a constant high rate gave similar decoding errors. |
+| H4 · Generalization | 🟢 Ordinal transfer supported | Rank correlation improved to 0.74 for thinner blocks and 0.89 for encoded liquid levels. Accurate counting of unfamiliar objects was not established. |
+
+> **Interpretation.** Controlled timing can produce directional asymmetry in this model. A direct early height cue produces a similar effect, so motor calibration is not necessary in this setup. Height-to-quantity prediction improved while the reverse prediction deteriorated. The model does not autonomously choose the early cue or learn concepts from scratch.
+
+See the [full report](docs/PROJECT_REPORT.md) for all control conditions, evaluation criteria, limitations and directions for further research, including IMPORTANT IS BIG and cross-modal transfer.
 
 ## Repository structure
 
 ```text
 hse-ai-2026-neuro/
-├── README.md                 # Project entry point
-├── OVERVIEW.md               # Peer-review overview
+├── README.md              # Project entry point
+├── OVERVIEW.md            # Peer-review overview
 ├── docs/
-│   ├── PROJECT_REPORT.md     # Research report and technical specification
-│   └── methods.md            # Detailed implementation notes
-├── experiment/               # Model, simulator, experiment runner and audit
-├── results/                  # Recorded results and saved networks
-├── presentation/             # Presentation and demonstration materials
-├── web/                      # Browser demo resources
-├── index.html                # Standalone browser demonstration
-└── requirements.txt          # Python dependencies
+│   ├── PROJECT_REPORT.md  # Research report and technical specification
+│   └── methods.md         # Implementation notes
+├── experiment/            # Model, experiment runner and audit
+├── results/               # Recorded results and saved networks
+├── presentation/          # Presentation materials
+├── web/                   # Browser demo resources
+├── index.html             # Interactive browser demonstration
+└── requirements.txt       # Python dependencies
 ```
 
 ## Branches
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | Intended stable, consolidated version for the instructor and peer reviewers after integration. |
-| `feature/ene-height` | Implementation and experimental materials for the final height-experience pilot, including the simulation, results and demo. |
-| `docs/research-report` (proposed, temporary) | Research documentation, peer-review overview and README updates, based on `feature/ene-height`. |
+| `main` | Stable, consolidated project for the instructor and peer reviewers after integration. |
+| `feature/ene-height` | Simulation, experimental results and demo for the final height-experience pilot. |
+| `docs/research-report` (temporary, proposed) | Research documentation and README updates, based on the implementation branch. |
 
-Documentation changes should be developed on a short-lived branch based on `feature/ene-height` and merged into it before the complete project is integrated into `main`. Until integration, use the implementation branch to access the complete project. Readers do not need to switch branches after the final merge.
+Before integration into `main`, the implementation branch contains the experimental materials. Documentation changes are merged into that branch before the final project is consolidated in `main`. After the final merge, readers should not need to switch branches.
 
-## Technical resources
+## Implementation and reproduction
 
-For readers interested in the implementation and reproducibility:
+The model is implemented in Python using Ene and NumPy. The browser demo plays recorded results; it does not train the network.
 
-- [Methods and implementation notes](docs/methods.md)
-- [Computational model](experiment/model.py), [experiment runner](experiment/run.py), [audit script](experiment/audit.py)
-- [Aggregate results](results/summary.csv), [per-network results](results/runs.csv), [paired comparisons](results/paired.csv)
-- [Learning history](results/epochs.csv)
-- [Presentation materials](presentation/)
+| Resource | Description |
+| --- | --- |
+| [Methods](docs/methods.md) | Detailed experimental procedures and controls |
+| [Model](experiment/model.py) · [Runner](experiment/run.py) · [Audit](experiment/audit.py) | Simulation, execution and validation code |
+| [Summary](results/summary.csv) · [Individual runs](results/runs.csv) · [Paired comparisons](results/paired.csv) | Experimental results |
+| [Learning history](results/epochs.csv) | Recorded learning curves |
+| [Presentation](presentation/) | Presentation materials |
 
-### Reproduction
+### Как повторить опыт
 
-The model is implemented in Python using Ene and NumPy. The browser demo plays recorded results; it does not train the network. The dependencies are listed in [requirements.txt](requirements.txt).
+Run from the root of the repository. Python dependencies are listed in [requirements.txt](requirements.txt).
 
-<!-- Integration note: insert the original README reproduction commands here, preserving their headings and links, before committing. The existing commands have not been independently retrieved or verified. -->
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Team and contributions
+The [experiment runner](experiment/run.py) executes the experiments, and the [audit script](experiment/audit.py) checks results and recorded events. See the [implementation notes](docs/methods.md) for the pilot's conditions and parameters.
+
+<!-- Preserve the exact experiment and audit commands from the implementation branch here when merging. -->
+
+## Team
 
 | Author | Contribution |
 | --- | --- |
-| Alexey Voronov | Computational model, simulator integration, implementation, experiment execution, validation and interactive demonstration. |
-| Daria Marysheva | Literature review, research design, hypothesis formalization, technical specification, evaluation methodology, interpretation and research documentation. |
+| **Alexey Voronov** | Computational model, simulator integration, implementation, experiment execution, validation and interactive demonstration. |
+| **Daria Marysheva** | Literature review, research design, hypothesis formalization, technical specification, evaluation methodology, interpretation and research documentation. |
 
 Both authors contributed to the research project and its presentation.
