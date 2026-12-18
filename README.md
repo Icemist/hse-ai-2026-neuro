@@ -11,6 +11,7 @@
 - [Разбор четырёх гипотез и методика](docs/methods.md)
 - [Слайды в PDF](presentation/ene-height.pdf) и [PowerPoint с анимациями и заметками](presentation/ene-height.pptx)
 - [Версия для проектора](presentation/index.html) и [черновик выступления](presentation/talk.md)
+- [24 вопроса к защите на русском и английском](presentation/faq.md) и [версия для печати в PDF](presentation/faq.pdf)
 - [Движок Ene](experiment/ene.py), [модель опыта](experiment/model.py) и [запуск эксперимента](experiment/run.py)
 
 ## Что попробовать
