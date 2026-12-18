@@ -1,68 +1,153 @@
-# Ene. Опыт высоты
+<div align="center">
 
-Поможет ли роботу опыт управления подъёмником оценить число блоков в стопке? Мы проверили эту идею на модели спайковой сети Ene в рамках проекта о метафоре MORE IS UP.
+# MORE IS UP in a Spiking Neural Network
 
-Скачайте [index.html](index.html) через **Download raw file** и откройте его в браузере. Страница работает без интернета.
+### Learning a height–quantity association without language
 
-[Краткий обзор проекта на английском](OVERVIEW.md)
+**HSE University · Introduction to Neurocognitive Computing · 2026**
 
-## Материалы
+Alexey Voronov & Daria Marysheva
 
-- [Разбор четырёх гипотез и методика](docs/methods.md)
-- [Слайды в PDF](presentation/ene-height.pdf) и [PowerPoint с анимациями и заметками](presentation/ene-height.pptx)
-- [Версия для проектора](presentation/index.html) и [черновик выступления](presentation/talk.md)
-- [24 вопроса к защите на русском и английском](presentation/faq.md) и [версия для печати в PDF](presentation/faq.pdf)
-- [Движок Ene](experiment/ene.py), [модель опыта](experiment/model.py) и [запуск эксперимента](experiment/run.py)
+[Project overview](OVERVIEW.md) · [Full research report](docs/PROJECT_REPORT.md) · [Interactive demonstration](index.html)
 
-## Что попробовать
+</div>
 
-1. Выберите четвёртую отметку. До обучения подъёмник остановится ниже цели. После 480 пробных движений робот выбирает подходящую команду.
-2. Перейдите к связям. В начале в каждую сторону есть по 210 связей. Можно остановить показ и ползунком выбрать любой из 31 снимка.
-3. Оставьте уровень 4 и переключите направление прогноза. Сеть получила только один признак. В первом случае средняя оценка составила 4,25 блока, во втором 6,46 уровня высоты. Правильный ответ в обоих случаях равен четырём.
-4. Откройте итоги и сравните условия. Когда мы первыми активировали нейроны количества, преимущество меняло направление.
+> **Research question:** Can the timing of neural activity make the association between height and quantity stronger in one direction, without language?
 
-На компьютере клавиши 1, 2, 3 и 4 переключают этапы. На телефоне используйте вкладки или кнопку «Далее».
+When we stack blocks, their number and total height increase together. This recurring experience motivates the primary conceptual metaphor **MORE IS UP**, as in “prices go up”. We investigate a possible neural learning mechanism behind this association, not the spontaneous emergence of a linguistic metaphor.
 
-## Откуда берутся числа
+| Motor calibration | Associative learning | Evaluation |
+| :---: | :---: | :---: |
+| 480 lift movements | 3,000 block presentations | 10 matched initial networks |
 
-Страница воспроизводит расчёты на Python. На первых трёх экранах показан один запуск. В итогах мы сопоставили десять начальных сетей и двенадцать условий. Время первого сигнала задавали мы, поэтому опыт не устанавливает, что робот сам решил сначала использовать высоту.
+*Exploratory computational pilot · Initial draft: November 2026 · Results updated: December 2026*
 
-## Результаты
+## Start here
 
-В [сводке](results/summary.csv) приведены медианы по десяти начальным сетям. В [таблице запусков](results/runs.csv) у каждой сети свой номер `seed`. Для сравнения условий мы брали одну и ту же начальную сеть и одинаковые тестовые примеры. В [парных сравнениях](results/paired.csv) из первого показателя вычитали второй отдельно для каждой сети. Проверки по критерию Уилкоксона проводили без поправки на множественные сравнения.
+| Resource | What you will find |
+| --- | --- |
+| 📖 **[Project overview](OVERVIEW.md)** | A concise, non-technical introduction to the research question, hypotheses, methods and conclusions. Recommended for peer review. |
+| 📄 **[Full project report](docs/PROJECT_REPORT.md)** | Research background, experimental design, evaluation, results, limitations, technical specification and future research. |
+| 🖥️ **[Interactive demonstration](index.html)** | A visual replay of the lift, neural activity and learned responses. On GitHub, select **Download raw file** and open the saved HTML in a browser. The demo works offline without Python. |
 
-| Условие | Ошибка в числе блоков | Ошибка в уровнях высоты |
-| --- | ---: | ---: |
-| До обучения (`initial`) | 2,83 | 2,51 |
-| Раньше приходит сигнал высоты от подъёмника (`body`) | 1,44 | 4,47 |
-| Раньше приходит сигнал количества (`mirror`) | 4,64 | 1,33 |
-| Ранний сигнал высоты без подъёмника (`direct`) | 1,38 | 4,63 |
+[Пошаговое руководство на русском](docs/guide-ru.md)
 
-В столбцах `a` и `b` указаны средние абсолютные ошибки по пробам с ответом. Доля проб с ответом записана в `coverageA` и `coverageB`. Для обычной стопки один блок соответствует одному уровню высоты.
+## How the experiment works
 
-Для проверки переноса без дообучения использовали блоки половинной толщины (`thin`) и числовые уровни воды (`water`). Суффикс `_rho` обозначает корреляцию Спирмена между измеренной высотой и ответом сети, `_mae` показывает среднюю абсолютную ошибку, `_coverage` показывает долю ответов.
+```mermaid
+flowchart TD
+    CAL["1. Motor calibration<br/>480 lift movements<br/>Learn position → height"]:::cal
+    EARLY["Early height cue<br/>V · 1–4 ms"]:::height
+    PAIR["Correlated experience<br/>Height V + quantity Q<br/>20–49 ms"]:::pair
+    LEARN["2. Associative learning<br/>3,000 block presentations<br/>STDP updates V ↔ Q"]:::learn
+    TEST["3. Frozen-weight evaluation<br/>Early cue disabled"]:::test
+    A["V → Q<br/>Predict number of blocks"]:::height
+    B["Q → V<br/>Predict stack height"]:::qty
 
-В сводке `stable` показывает, сколько из десяти сетей достигли критерия стабильности. Для этого суммарное изменение весов должно оставаться ниже 1% в каждой из трёх последних серий по 100 примеров.
+    CAL --> EARLY
+    EARLY --> LEARN
+    PAIR --> LEARN
+    LEARN --> TEST
+    TEST --> A
+    TEST --> B
 
+    classDef cal fill:#e0e7ff,stroke:#4f46e5,color:#312e81,stroke-width:2px
+    classDef height fill:#dbeafe,stroke:#2563eb,color:#1e3a8a,stroke-width:2px
+    classDef pair fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px
+    classDef learn fill:#ede9fe,stroke:#7c3aed,color:#4c1d95,stroke-width:2px
+    classDef test fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px
+    classDef qty fill:#ffedd5,stroke:#ea580c,color:#7c2d12,stroke-width:2px
+```
 
-## Как повторить опыт
+- **V (verticality)** and **Q (quantity)** are predefined populations of 20 spiking neurons each.
+- During training, the calibrated lift provides an early height cue. Height and quantity are then presented together; spike-timing-dependent plasticity (STDP) modifies both projections.
+- During evaluation, learning and the early cue are switched off. Each prediction direction is tested separately.
 
-Для просмотра достаточно скачать один файл `index.html`. Для вычислений мы использовали Python 3.12 и NumPy 2.3.5. Все команды выполняются из корня репозитория. В отдельном виртуальном окружении установите зависимость и проверьте сохранённые результаты.
+## What we found
 
-```sh
+**The order of neural activation matters.** Earlier height activation favored predictions of quantity; earlier quantity activation reversed the advantage. Without an early cue, the directional index was close to zero.
+
+| Experimental condition | Height → quantity MAE ↓ | Quantity → height MAE ↓ | Direction index |
+| --- | ---: | ---: | ---: |
+| Initial network | 2.83 | 2.51 | −0.005 |
+| 🔵 **Early height (main)** | **1.44** | 4.47 | **+0.472** |
+| No early cue | 3.79 | 3.70 | +0.005 |
+| Early cue moved to joint input | 4.05 | 3.66 | +0.001 |
+| 🟠 **Early quantity (reversed)** | 4.64 | **1.33** | **−0.502** |
+| Direct early height (without lift) | 1.38 | 4.63 | +0.500 |
+
+Values are medians across ten matched initial networks. Mean absolute error (MAE) is calculated on responding trials: blocks for quantity and standard block-height levels for height. Main-condition response coverage was 100% and 95%, respectively. The direction index measures relative effective connectivity (positive favors V → Q; negative favors Q → V), not prediction accuracy.
+
+### Hypothesis outcomes
+
+| Research hypothesis | Outcome | Key evidence |
+| --- | --- | --- |
+| H1 · Correlated experience | 🟡 Partially supported | Quantity error: 1.44 vs 2.53 blocks with shuffled pairs; the original connectivity criterion was not met. |
+| H2 · Directionality | 🟢 Timing prediction supported | Reversing the early cue reversed the directional preference in all ten matched runs. |
+| H3 · Stress-regulated learning | 🔴 Not supported as formulated | 0/10 dynamic-stress runs stabilized vs 8/10 low-rate baseline runs; shuffled stress and a constant high rate gave similar decoding errors. |
+| H4 · Generalization | 🟢 Ordinal transfer supported | Rank correlation improved to 0.74 for thinner blocks and 0.89 for encoded liquid levels. Accurate counting of unfamiliar objects was not established. |
+
+> **Interpretation.** Controlled timing can produce directional asymmetry in this model. A direct early height cue produces a similar effect, so motor calibration is not necessary in this setup. Height-to-quantity prediction improved while the reverse prediction deteriorated. The model does not autonomously choose the early cue or learn concepts from scratch.
+
+See the [full report](docs/PROJECT_REPORT.md) for all control conditions, evaluation criteria, limitations and directions for further research, including IMPORTANT IS BIG and cross-modal transfer.
+
+## Repository structure
+
+```text
+hse-ai-2026-neuro/
+├── README.md              # Project entry point
+├── OVERVIEW.md            # Peer-review overview
+├── docs/
+│   ├── PROJECT_REPORT.md  # Research report and technical specification
+│   ├── methods.md         # Implementation notes
+│   └── guide-ru.md        # Demo and reproduction guide in Russian
+├── experiment/            # Model, experiment runner and audit
+├── results/               # Recorded results and saved networks
+├── presentation/          # Presentation materials
+├── web/                   # Browser demo resources
+├── index.html             # Interactive browser demonstration
+└── requirements.txt       # Python dependencies
+```
+
+## Implementation and reproduction
+
+The model is implemented in Python using Ene and NumPy. The browser demo plays recorded results; it does not train the network.
+
+| Resource | Description |
+| --- | --- |
+| [Methods](docs/methods.md) | Detailed experimental procedures and controls |
+| [Ene](experiment/ene.py) · [Model](experiment/model.py) · [Runner](experiment/run.py) · [Audit](experiment/audit.py) | Simulation, execution and validation code |
+| [Summary](results/summary.csv) · [Individual runs](results/runs.csv) · [Paired comparisons](results/paired.csv) | Experimental results |
+| [Learning history](results/epochs.csv) | Recorded learning curves |
+| [Slides](presentation/ene-height.pdf) · [PowerPoint](presentation/ene-height.pptx) | Presentation in Russian with animations and speaker notes in PowerPoint |
+| [Projector demo](presentation/index.html) · [Speaking notes](presentation/talk.md) | Widescreen replay and draft script in Russian |
+| [Defense FAQ](presentation/faq.md) · [Printable PDF](presentation/faq.pdf) | 24 questions and answers in Russian and English |
+
+### Reproduce the experiment
+
+We used Python 3.12 and NumPy 2.3.5. Run the commands from the repository root in a virtual environment. To check the saved results, install the [dependency](requirements.txt) and run the audit. It recalculates the paired comparisons in `results/paired.csv`.
+
+```bash
 python -m pip install -r requirements.txt
 python experiment/audit.py
 ```
 
-Проверка заново вычисляет парные сравнения и записывает их в `results/paired.csv`. Для полного повторения опыта выполните следующие команды. Они обновляют таблицы и веса в `results/`, запись демонстрации в `experiment/demo.json` и обе страницы показа.
+To repeat training, check the results and rebuild both demos, run the following commands. They overwrite the saved results, `experiment/demo.json` and both HTML pages.
 
-```sh
+```bash
 python experiment/run.py --jobs 4
 python experiment/audit.py
 python web/build.py
 python presentation/build_demo.py
 ```
 
-На менее мощном компьютере можно указать `--jobs 1`. При полном запуске программа сверяет 19 200 последовательностей импульсов с движком Ene.
+Use `--jobs 1` to run on a single worker. The full run checks 19,200 spike traces against Ene. If you only edit the [browser template](web/page.html) or the [projector template](presentation/template.html), run the corresponding build script to reuse the recorded results.
 
-Оформление основной страницы находится в [web/page.html](web/page.html), версии для проектора в [presentation/template.html](presentation/template.html). После правок шаблона достаточно запустить соответствующую команду сборки. Обе страницы используют сохранённые данные одного эксперимента.
+## Team
+
+| Author | Contribution |
+| --- | --- |
+| **Alexey Voronov** | Computational model, simulator integration, implementation, experiment execution, validation and interactive demonstration. |
+| **Daria Marysheva** | Literature review, research design, hypothesis formalization, technical specification, evaluation methodology, interpretation and research documentation. |
+
+Both authors contributed to the research project and its presentation.
