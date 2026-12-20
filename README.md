@@ -119,7 +119,7 @@ The model is implemented in Python using Ene and NumPy. The browser demo plays r
 | [Ene](experiment/ene.py) · [Model](experiment/model.py) · [Runner](experiment/run.py) · [Audit](experiment/audit.py) | Simulation, execution and validation code |
 | [Summary](results/summary.csv) · [Individual runs](results/runs.csv) · [Paired comparisons](results/paired.csv) | Experimental results |
 | [Learning history](results/epochs.csv) | Recorded learning curves |
-| [Slides](presentation/ene-height.pdf) · [PowerPoint](presentation/ene-height.pptx) | Presentation in Russian with animations and speaker notes in PowerPoint |
+| [Slides](presentation/ene-height.pdf) · [PowerPoint](presentation/ene-height.pptx) | 13 slides in English. PowerPoint includes four animations and speaking notes for both presenters. The PDF is a static copy. |
 | [Projector demo](presentation/index.html) · [Speaking notes](presentation/talk.md) | Widescreen replay and draft script in Russian |
 | [Defense FAQ](presentation/faq.md) · [Printable PDF](presentation/faq.pdf) | 24 questions and answers in Russian and English |
 
