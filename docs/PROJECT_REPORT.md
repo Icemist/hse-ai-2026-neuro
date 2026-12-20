@@ -59,6 +59,7 @@
 | Technology | Role in the project |
 | --- | --- |
 | Python / NumPy | Computational model, experiment scripts and vectorized batch simulation. |
+| [Google Colab](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb) | Run the experiment, compare new results with published tables and export the browser demo. |
 | Ene | Spiking simulation engine used to reproduce and verify recorded responses. |
 | HTML / CSS | Structure and styling of the browser demonstration. |
 | JavaScript | Interactive controls and playback of recorded data. |
@@ -158,7 +159,7 @@ The schedule below is the original project plan, not a record of actual time spe
 | 9–22 Nov | Environment, prediction task, stress signal and pilot runs | First check of results against criteria |
 | 23 Nov – 6 Dec | Main runs: all conditions, ten seeds | Analysis scripts and plots |
 | 7–13 Dec | Fixes and repeated runs if needed | Interpretation and limitations |
-| 14–20 Dec | Demo in Colab (planned) | Slides, report and rehearsal |
+| 14–20 Dec | Prepare the Colab notebook | Slides, report and rehearsal |
 November 2 is Milestone 1: Handover of the project vision to development.
 
 ```mermaid
@@ -313,10 +314,11 @@ Effective connectivity EC(A→B) is measured by stimulating A with 16 spikes ove
 
 Final corrected pilot: seeds 2801–2810, 30 epochs of 100 presentations, matched conditions, frozen-weight transfer tests. Compared with the first pilot, graph, spike windows, input counts and stress calculation changed, so the improvement cannot be attributed solely to the lift. The methods report states that 19,200 test traces were checked against Ene; bulk runs use NumPy.
 
-Reproduction instructions are in the [README](../README.md); see also [implementation notes](methods.md).
+Run the [notebook in Google Colab](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb) or follow the [local instructions](../README.md#reproduce-the-experiment). The [implementation notes](methods.md) describe the simulation in detail.
 
 | File | Content |
 | --- | --- |
+| [Ene_Height_Experiment.ipynb](../Ene_Height_Experiment.ipynb) | Complete training run, numerical checks, figures and export of the offline demo |
 | [experiment/model.py](../experiment/model.py) | Calibration, learning rules and calculations |
 | [experiment/run.py](../experiment/run.py) | Experiment execution |
 | [experiment/audit.py](../experiment/audit.py) | Checks of numbers, conditions, connections and events |
