@@ -6,11 +6,11 @@
 
 [Главная страница](../README.md) · [Краткий обзор проекта на английском](../OVERVIEW.md)
 
-## Запуск в Google Colab
+## Результаты эксперимента
 
-[Откройте ноутбук](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb) и выберите **Среда выполнения → Выполнить все**. Достаточно процессора. Ноутбук заново обучит десять сетей, проверит расчёты и построит графики по четырём гипотезам. В разделе «Файлы» появится `Ene_results.zip` с весами, таблицами и демо.
+В [Google Colab](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb) мы показали, как у одной сети менялись связи во время обучения. Затем сравнили, как все десять сетей оценивали количество блоков по высоте стопки и высоту по количеству.
 
-[Посмотреть графики без запуска](../Ene_Height_Experiment.ipynb) · [Скачать презентацию с анимациями](../presentation/ene-height.pptx)
+[Ноутбук с графиками на GitHub](../Ene_Height_Experiment.ipynb) · [Презентация с анимациями](../presentation/ene-height.pptx)
 
 ## Что попробовать
 

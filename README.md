@@ -30,7 +30,7 @@ When we stack blocks, their number and total height increase together. This recu
 | --- | --- |
 | 📖 **[Project overview](OVERVIEW.md)** | A concise, non-technical introduction to the research question, hypotheses, methods and conclusions. Recommended for peer review. |
 | 📄 **[Full project report](docs/PROJECT_REPORT.md)** | Research background, experimental design, evaluation, results, limitations, technical specification and future research. |
-| **[Run the experiment in Google Colab](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb)** | Select **Runtime → Run all** on a CPU. Train all ten networks, verify the results and explore the figures. [View the executed notebook](Ene_Height_Experiment.ipynb) on GitHub. |
+| **[Our results in Google Colab](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb)** | We followed one network as it learned to estimate the number of blocks in a stack, then compared the two predictions across all ten networks. [Notebook on GitHub](Ene_Height_Experiment.ipynb) |
 | 🖥️ **[Interactive demonstration](index.html)** | A visual replay of the lift, neural activity and learned responses. On GitHub, select **Download raw file** and open the saved HTML in a browser. The demo works offline without Python. |
 
 [Пошаговое руководство на русском](docs/guide-ru.md)
@@ -128,12 +128,6 @@ The model is implemented in Python using Ene and NumPy. The browser demo plays r
 | [Defense FAQ](presentation/faq.md) · [Printable PDF](presentation/faq.pdf) | 24 questions and answers in Russian and English |
 
 ### Reproduce the experiment
-
-**In Google Colab**
-
-[Open the notebook](https://colab.research.google.com/github/Icemist/hse-ai-2026-neuro/blob/main/Ene_Height_Experiment.ipynb) and select **Runtime → Run all**. The notebook downloads the [versioned source](https://github.com/Icemist/hse-ai-2026-neuro/tree/af36f883e677ceb3e15ccf82aa2ab901aa63ee64/experiment) into a temporary directory, trains from scratch and compares the new results with the four reference tables. The last cell creates `Ene_results.zip` in the Colab Files pane. It contains the trained weights, tables, recorded traces and an offline HTML demo.
-
-**On your computer**
 
 We used Python 3.12 and NumPy 2.3.5. Run the commands from the repository root in a virtual environment. To check the saved results, install the [dependency](requirements.txt) and run the audit. It recalculates the paired comparisons in `results/paired.csv`.
 
